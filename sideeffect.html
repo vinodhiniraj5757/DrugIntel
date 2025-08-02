@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Side Effect Predictor</title>
+  <style>
+   body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    position: relative;
+}
+
+.container {
+    background: #ffffff;
+    padding: 40px;
+    width: 380px;
+    border-radius: 16px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    text-align: center;
+    position: relative;
+}
+
+.container h1 {
+    margin-bottom: 25px;
+    font-size: 24px;
+    color: #333;
+}
+
+input[type="text"] {
+    width: 80%;
+    padding: 10px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    border: 2px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+input[type="text"]:focus {
+    border-color: #007BFF;
+}
+
+.buttons {
+    margin-bottom: 20px;
+}
+
+button {
+    background: #007BFF;
+    color: #fff;
+    padding: 10px 18px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+button:hover {
+    background: navy;
+}
+
+#result {
+    font-size: 15px;
+    color: #444;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 24px;
+    color: #666666;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.close-btn:hover {
+    color: #000000;
+}
+
+  </style>
+</head>
+
+<body>
+    <a href="home.html" class="close-btn">X</a>
+    <div class="container">
+        <h1>Side Effect Predictor</h1>
+        
+        <input type="text" id="drugInput" placeholder="Enter drug name">
+        
+        <div class="buttons">
+            <button onclick="predictSideEffect()">Predict</button>
+            <button onclick="clearInput()">Clear</button>
+        </div>
+        
+        <p id="result">💊 Enter a drug to predict side effects.</p>
+    </div>
+
+    <script>
+        function predictSideEffect() {
+            const drug = document.getElementById("drugInput").value.trim();
+            if (!drug) {
+                document.getElementById("result").innerHTML = "⚠️ Please enter a drug name.";
+                return;
+            }
+            // Dummy response (Replace with actual API if needed)
+            document.getElementById("result").innerHTML = `🔍 Predicted side effects for <b>${drug}</b>: <i>Nausea, Headache, Drowsiness</i>.`;
+        }
+
+        function clearInput() {
+            document.getElementById("drugInput").value = "";
+            document.getElementById("result").innerHTML = "💊 Enter a drug to predict side effects.";
+        }
+    </script>
+</body>
+</html>

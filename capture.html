@@ -1,0 +1,454 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capture or Upload Prescription</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.0.2/tesseract.min.js"></script>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Main Container */
+        .container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        /* Headings */
+        h1 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        /* Upload Section */
+        .upload-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .file-input-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            border: 1px solid #ddd;
+            padding: 5px;
+            border-radius: 5px;
+            background: white;
+        }
+
+        input[type="file"] {
+            flex: 1;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .close-btn {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            border: none;
+            padding: 5px 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: none;
+        }
+
+        /* Capture Section */
+        .capture-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+        }
+
+        video, img {
+            width: 100%;
+            max-width: 250px;
+            border-radius: 10px;
+            margin-top: 10px;
+            border: 2px solid #ddd;
+        }
+
+        /* Buttons */
+        button {
+            background-color: #000b6b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #000b6b;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Popup Styles */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 15px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            text-align: center;
+            width: 300px;
+        }
+
+        .popup button {
+            margin: 10px 5px;
+            padding: 8px 12px;
+        }
+
+        /* Extracted Text Output */
+        .output {
+            margin-top: 10px;
+            padding: 10px;
+            background: #eef;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📸 Upload or Capture Prescription</h1>
+
+        <div class="upload-group">
+            <div class="file-input-container">
+                <input type="file" id="fileInput" accept="image/*" onchange="showCloseButton()">
+                <button class="close-btn" id="closeBtn" onclick="removeFile()">❌</button>
+            </div>
+            <button onclick="uploadImage()">Upload</button>
+        </div>
+
+       
+        <div class="capture-group">
+            <video id="cameraView" autoplay></video>
+            <button onclick="captureImage()">Capture Now</button>
+        </div>
+
+        <canvas id="canvas" class="hidden"></canvas>
+        <img id="capturedImage" class="hidden" />
+        <button id="processBtn" class="hidden" onclick="processImage()">Extract Text</button>
+
+      
+        <div class="popup" id="popup">
+            <p>Is this image OK?</p>
+            <button onclick="confirmImage(true)">OK</button>
+            <button onclick="confirmImage(false)">Not OK</button>
+        </div>
+
+       
+        <div class="output" id="output"></div>
+    </div>
+
+    <script>
+        let videoStream = null; 
+
+       
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then((stream) => {
+                videoStream = stream;
+                document.getElementById('cameraView').srcObject = stream;
+            })
+            .catch(() => alert("Camera access denied!"));
+
+        let tempImage = null; 
+
+        // Capture Image
+        function captureImage() {
+            let video = document.getElementById("cameraView");
+            let canvas = document.getElementById("canvas");
+            let context = canvas.getContext("2d");
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            tempImage = canvas.toDataURL("image/png");
+
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+
+            video.style.display = "none";
+            document.getElementById("popup").style.display = "block";
+        }
+
+        function confirmImage(isConfirmed) {
+            let popup = document.getElementById("popup");
+            let capturedImage = document.getElementById("capturedImage");
+            let processBtn = document.getElementById("processBtn");
+
+            if (isConfirmed) {
+                capturedImage.src = tempImage;
+                capturedImage.style.display = "block";
+                processBtn.style.display = "block";
+            } else {
+                tempImage = null;
+                document.getElementById("cameraView").style.display = "block";
+            }
+
+            popup.style.display = "none";
+        }
+
+        function uploadImage() {
+            let input = document.getElementById("fileInput");
+            let file = input.files[0];
+
+            if (file) {
+                let reader = new FileReader();
+                reader.onload = function (e) {
+                    let img = document.getElementById("capturedImage");
+                    img.src = e.target.result;
+                    img.style.display = "block";
+                    document.getElementById("processBtn").style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert("Please select an image!");
+            }
+        }
+
+        function processImage() {
+            let img = document.getElementById("capturedImage");
+            let output = document.getElementById("output");
+
+            if (img.src) {
+                Tesseract.recognize(img.src, 'eng')
+                    .then(({ data: { text } }) => {
+                        output.innerText = "Extracted Text:\n" + text;
+                        output.style.display = "block";
+                    })
+                    .catch(err => console.error(err));
+            } else {
+                alert("No image available for processing!");
+            }
+        }
+    </script>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Upload or Capture Prescription</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.0.2/tesseract.min.js"></script>
+  <style>
+    body {
+      background-color: #f5f5f5;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background-color: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0px 0px 15px rgba(0,0,0,0.1);
+      width: 400px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"], textarea {
+      width: 100%;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background-color: navy;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background-color: grey;
+    }
+
+    video, #capturedImage {
+      width: 100%;
+      max-height: 250px;
+      margin-top: 10px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+    }
+
+    textarea {
+      height: 100px;
+    }
+
+    #cameraFeed {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>📸 Upload or Capture Prescription</h2>
+
+  <!-- Upload Section -->
+  <div id="uploadSection">
+    <input type="file" id="fileInput" accept="image/*"><br>
+    <button onclick="toggleCapture(true)">Capture Now</button>
+  </div>
+
+  <!-- Capture Section -->
+  <div id="captureSection" style="display:none;">
+    <button onclick="startCamera()">Start Camera</button>
+    <button onclick="captureImage()" id="captureBtn" style="display:none;">Capture</button>
+    <video id="cameraFeed" autoplay></video>
+    <button onclick="toggleCapture(false)">Upload Instead</button>
+  </div>
+
+  <!-- Image Display & OCR -->
+  <img id="capturedImage" style="display: none;" />
+  <textarea id="outputText" placeholder="Extracted text appears here..."></textarea>
+
+  <!-- Action Buttons -->
+  <button onclick="processImage()">Extract Text</button>
+  <button class="secondary" onclick="clearAll()">Clear</button>
+  <button class="secondary" onclick="window.location.href='drug .html'">Back</button>
+</div>
+
+<script>
+  let stream = null;
+  let capturedBase64 = null;
+
+  function toggleCapture(useCamera) {
+    document.getElementById("uploadSection").style.display = useCamera ? "none" : "block";
+    document.getElementById("captureSection").style.display = useCamera ? "block" : "none";
+    document.getElementById("capturedImage").style.display = "none";
+    document.getElementById("outputText").value = '';
+    stopCamera();
+  }
+
+  function startCamera() {
+    const video = document.getElementById("cameraFeed");
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(s => {
+        stream = s;
+        video.srcObject = stream;
+        video.style.display = "block";
+        document.getElementById("captureBtn").style.display = "inline-block";
+      })
+      .catch(() => alert("Camera access denied"));
+  }
+
+  function stopCamera() {
+    const video = document.getElementById("cameraFeed");
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+    video.srcObject = null;
+    video.style.display = "none";
+    document.getElementById("captureBtn").style.display = "none";
+  }
+
+  function captureImage() {
+    const video = document.getElementById("cameraFeed");
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    capturedBase64 = canvas.toDataURL("image/png");
+    document.getElementById("capturedImage").src = capturedBase64;
+    document.getElementById("capturedImage").style.display = "block";
+    stopCamera();
+  }
+
+  document.getElementById("fileInput").addEventListener("change", function () {
+    const file = this.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        capturedBase64 = e.target.result;
+        document.getElementById("capturedImage").src = capturedBase64;
+        document.getElementById("capturedImage").style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  function processImage() {
+    if (!capturedBase64) {
+      alert("Please upload or capture an image first.");
+      return;
+    }
+
+    Tesseract.recognize(capturedBase64, 'eng')
+      .then(({ data: { text } }) => {
+        document.getElementById("outputText").value = text;
+      })
+      .catch(err => {
+        console.error("OCR Error:", err);
+        alert("Failed to extract text.");
+      });
+  }
+
+  function clearAll() {
+    document.getElementById("fileInput").value = '';
+    document.getElementById("outputText").value = '';
+    document.getElementById("capturedImage").style.display = "none";
+    capturedBase64 = null;
+    stopCamera();
+  }
+</script>
+
+</body>
+</html>
+
+

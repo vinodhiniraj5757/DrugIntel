@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Interaction Checker</title>
+    <link rel="stylesheet" href="2.css">
+    
+</head>
+<body>
+    <div class="container">
+        <h1>Drug Interaction Checker</h1>
+        
+        <input type="text" id="drugInput" placeholder="Enter drug names (e.g., aspirin, ibuprofen)">
+        
+        <div class="buttons">
+            <button onclick="window.location.href='capture.html'">📸 Capture</button> 
+            <button onclick="startVoiceRecognition()">🎙 Speak</button>
+            <button onclick="checkInteraction()">🔎 Check</button>
+           
+        </div>
+        
+        <p id="result">🔍 Enter drugs to check interactions.</p>
+    </div>
+    <a href="home.html" class="close-btn">X</a>
+    <script>
+        function checkInteraction() {
+            const drugNames = document.getElementById("drugInput").value;
+            if (!drugNames) {
+                document.getElementById("result").innerHTML = " Please enter drug names!";
+                return;
+            }
+            document.getElementById("result").innerHTML = "✅ Checking interaction for: " + drugNames;
+        }
+
+        function startVoiceRecognition() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = "en-US";
+
+            recognition.onstart = function () {
+                document.getElementById("result").innerHTML = "🎤 Listening...";
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById("drugInput").value = transcript;
+                document.getElementById("result").innerHTML = "✔ Recognized: " + transcript;
+                checkInteraction();
+            };
+
+            recognition.onerror = function () {
+                document.getElementById("result").innerHTML = "❌ Voice recognition failed!";
+            };
+
+            recognition.start();
+        }
+    </script>
+</body>
+</html>

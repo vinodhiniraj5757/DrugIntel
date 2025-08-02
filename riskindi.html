@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Medical History Risk Predictor</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+      padding-bottom: 1000px;
+
+    }
+
+    .container {
+      background: #fff;
+      
+      padding: 35px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 15px;
+    }
+
+    input[type="file"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      margin-top: 10px;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background-color: #007bff;
+      color: white;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .output {
+      background: #f9f9f9;
+      border-left: 4px solid #4CAF50;
+      padding: 10px;
+      margin-top: 15px;
+      border-radius: 8px;
+    }
+    .close-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: rgb(0, 1, 63);
+    transition: 0.3s;
+}
+
+.close-btn:hover {
+    color: #000000;
+}
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Medical Risk Predictor</h2>
+
+  <label for="uploadType">How do you want to enter medical data?</label>
+  <select id="uploadType" onchange="handleInputMethod()">
+    <option value="">-- Select Option --</option>
+    <option value="upload">Upload File</option>
+    <option value="manual">Enter Manually</option>
+  </select>
+
+  <div id="fileInput" class="hidden">
+    <label for="file">Upload Medical History (.txt only)</label>
+    <input type="file" id="file" accept=".txt" onchange="extractText(event)">
+  </div>
+
+  <div id="manualInput" class="hidden">
+    <label for="manualText">Enter Medical History</label>
+    <textarea id="manualText" placeholder="Type medical history here..."></textarea>
+  </div>
+
+  <div id="intakeSection" class="hidden">
+    <label for="drugName">Drug Name</label>
+    <input type="text" id="drugName" placeholder="e.g., Paracetamol">
+
+    <label for="intake">Intake (in mg/day)</label>
+    <input type="text" id="intake" placeholder="e.g., 500">
+    
+    <button onclick="predictRisk()">Predict Risk</button>
+  </div>
+
+  <div id="result" class="output hidden"></div>
+</div>
+<a href="home.html" class="close-btn">X</a>
+
+<script>
+  function handleInputMethod() {
+    const type = document.getElementById("uploadType").value;
+    document.getElementById("fileInput").classList.add("hidden");
+    document.getElementById("manualInput").classList.add("hidden");
+    document.getElementById("intakeSection").classList.add("hidden");
+    document.getElementById("result").classList.add("hidden");
+
+    if (type === "upload") {
+      document.getElementById("fileInput").classList.remove("hidden");
+    } else if (type === "manual") {
+      document.getElementById("manualInput").classList.remove("hidden");
+      document.getElementById("intakeSection").classList.remove("hidden");
+    }
+  }
+
+  function extractText(event) {
+    const file = event.target.files[0];
+    if (!file || !file.name.endsWith(".txt")) {
+      alert("Please upload a valid .txt file.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const content = e.target.result;
+      document.getElementById("manualText").value = content;
+      document.getElementById("intakeSection").classList.remove("hidden");
+    };
+    reader.readAsText(file);
+  }
+
+  function predictRisk() {
+    const text = document.getElementById("manualText").value.trim();
+    const drug = document.getElementById("drugName").value.trim();
+    const intake = document.getElementById("intake").value.trim();
+
+    if (!text || !drug || !intake) {
+      alert("Please fill in all fields.");
+      return;
+    }
+
+    // Dummy logic for prediction
+    let risk = "Low";
+    if (parseInt(intake) > 1000) {
+      risk = "High";
+    } else if (parseInt(intake) > 500) {
+      risk = "Moderate";
+    }
+
+    document.getElementById("result").innerHTML = 
+      `<strong>Drug:</strong> ${drug}<br><strong>Intake:</strong> ${intake} mg/day<br><strong>Risk Level:</strong> <span style="color:${risk === 'High' ? 'red' : risk === 'Moderate' ? 'orange' : 'green'}">${risk}</span>`;
+    
+    document.getElementById("result").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
